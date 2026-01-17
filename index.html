@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frontend 10-Dars: Landing Page Strukturasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600;700&family=Nunito:wght@400;700;900&family=Fira+Code:wght@400;700&display=swap');
+    
+    body { font-family: 'Nunito', sans-serif; overflow: hidden; margin: 0; color: #2d3436; }
+    
+    /* --- BACKGROUND --- */
+    .animated-bg {
+      background-color: #2f3542;
+      background-image: 
+      linear-gradient(rgba(47, 53, 66, 0.9), rgba(47, 53, 66, 0.9)),
+      url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ff6b6b' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    
+    .floating-icon {
+      position: absolute;
+      color: rgba(255, 107, 107, 0.15);
+      font-size: 2rem;
+      animation: float 8s ease-in-out infinite;
+      z-index: 0;
+    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    
+    /* --- SLIDE CARD --- */
+    .slide-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      width: 95%; height: 90%;
+      box-shadow: 0 0 50px rgba(255, 107, 107, 0.2);
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      border: 4px solid #ff6b6b;
+      overflow-y: auto;
+      position: relative;
+      z-index: 10;
+    }
+    @media (min-width: 768px) { .slide-card { border-radius: 30px; width: 90%; height: 85%; padding: 40px; } }
+    .slide-card.active { display: flex; animation: zoomIn 0.5s; }
+    
+    /* --- TYPOGRAPHY --- */
+    h1 { font-family: 'Fredoka', sans-serif; }
+    .code-font { font-family: 'Fira Code', monospace; }
+    
+    /* --- INTERACTIVE CARDS --- */
+    .tag-card {
+      background: #fff5f5; border: 2px solid #ffc9c9; border-radius: 12px; padding: 20px;
+      transition: all 0.3s; cursor: pointer; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .tag-card:hover { transform: translateY(-5px); border-color: #ff6b6b; box-shadow: 0 10px 20px rgba(255, 107, 107, 0.2); background: white; }
+    
+    /* --- BUTTONS --- */
+    .nav-btn {
+      position: absolute; bottom: 20px; padding: 10px 20px; border-radius: 50px; font-weight: bold; border: none; cursor: pointer; transition: all 0.3s; z-index: 20; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    }
+    .prev-btn { left: 20px; background: #2f3542; color: #a4b0be; }
+    .prev-btn:hover { background: #57606f; }
+    .next-btn { right: 20px; background: #ff6b6b; color: white; }
+    .next-btn:hover { background: #ff4757; transform: scale(1.05); }
+    
+    /* --- LOGO --- */
+    .logo { position: fixed; top: 45px; left: 25px; width: 60px; z-index: 50; }
+    @media (min-width: 768px) { .logo { width: 120px; top: 85px; left: 95px; } }
+    
+    /* --- MODAL --- */
+    #infoModal {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85);
+      display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(8px);
+    }
+    .modal-content {
+      background: white; padding: 30px; border-radius: 20px; max-width: 600px; width: 90%;
+      text-align: center; position: relative; animation: rubberBand 0.5s; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .close-modal { position: absolute; top: 15px; right: 20px; font-size: 35px; cursor: pointer; color: #555; transition: 0.2s; }
+    .close-modal:hover { color: #ff6b6b; transform: scale(1.2); }
+    #modalImg { max-height: 50vh; object-fit: contain; margin-top: 15px; border-radius: 10px; }
+    
+    /* --- PROGRESS BAR --- */
+    .progress-container { position: absolute; top: 0; left: 0; width: 100%; height: 6px; background: rgba(255,255,255,0.1); z-index: 20; }
+    .progress-bar { height: 100%; background: #ff6b6b; width: 0%; transition: width 0.5s; }
+    
+    /* --- LANDING PAGE LAYOUT --- */
+    .layout-grid {
+      display: grid;
+      grid-template-areas: 
+      "header header"
+      "hero hero"
+      "services services"
+      "footer footer";
+      gap: 10px;
+      width: 100%;
+      height: 300px;
+      border: 2px dashed #cbd5e1;
+      padding: 10px;
+      border-radius: 10px;
+      margin-top: 20px;
+    }
+    .layout-box {
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; color: white; font-weight: bold; font-family: 'Fira Code', monospace;
+      cursor: pointer; transition: transform 0.2s;
+    }
+    .layout-box:hover { transform: scale(1.02); filter: brightness(1.1); }
+    
+  </style>
+</head>
+<body>
+  
+  <div class="animated-bg">
+    <div class="progress-container"><div class="progress-bar"></div></div>
+    
+    <!-- Floating Icons -->
+    <i class="fas fa-layer-group floating-icon" style="top: 10%; left: 10%; animation-duration: 8s;"></i>
+    <i class="fas fa-code floating-icon" style="top: 20%; right: 20%; animation-duration: 12s;"></i>
+    <i class="fas fa-laptop-code floating-icon" style="bottom: 15%; left: 15%; animation-duration: 10s;"></i>
+    <i class="fas fa-project-diagram floating-icon" style="bottom: 10%; right: 10%; animation-duration: 15s;"></i>
+    
+    <!-- LOGO -->
+    <img src="logo.png" alt="PDP Junior" class="logo animate__animated animate__fadeInLeft">
+    
+    <!-- MODAL -->
+    <div id="infoModal" onclick="closeModal()">
+      <div class="modal-content" onclick="event.stopPropagation()">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" class="text-3xl font-bold mb-4 text-[#ff6b6b]"></h2>
+        <p id="modalDesc" class="text-lg text-gray-600 mb-4"></p>
+        <img id="modalImg" src="" class="mx-auto rounded-lg shadow-md hidden">
+      </div>
+    </div>
+    
+    <!-- 1. KIRISH -->
+    <div class="slide-card active" id="slide1">
+      <div class="flex flex-col items-center justify-center h-full text-center py-10">
+        <div class="bg-red-100 p-8 rounded-full mb-6 animate__animated animate__tada animate__infinite">
+          <i class="fas fa-hammer text-8xl text-[#ff6b6b]"></i>
+        </div>
+        <h1 class="text-4xl md:text-7xl font-black mb-4 text-[#2d3436]">SAYT <span class="text-[#ff6b6b]">QURILISHI</span> 🏗️</h1>
+        <h2 class="text-xl md:text-3xl text-gray-500 font-bold animate__animated animate__fadeInUp animate__delay-1s">10-Dars: Landing Sahifa Strukturasi</h2>
+        <button onclick="changeSlide(1)" class="mt-10 bg-[#ff6b6b] text-white text-lg md:text-xl px-10 py-4 rounded-full font-bold shadow-xl hover:bg-[#ff4757] transition transform hover:scale-110 animate__animated animate__bounceIn animate__delay-2s">
+          Boshladik! 🚀
+        </button>
+      </div>
+    </div>
+    
+    <!-- 2. BILASIZMI? -->
+    <div class="slide-card" id="slide2">
+      <h1 class="text-3xl md:text-6xl font-black text-center mb-8 text-yellow-500">BILASIZMI? 🤯</h1>
+      <div class="flex flex-col items-center justify-center h-full pb-10">
+        <div class="bg-white p-6 md:p-8 rounded-full shadow-2xl mb-6 border-4 border-yellow-400 animate__animated animate__swing">
+          <i class="fas fa-file-code text-6xl md:text-7xl text-gray-700"></i>
+        </div>
+        <div class="bg-gray-100 p-6 md:p-8 rounded-3xl border-l-8 border-yellow-400 max-w-4xl text-center shadow-md">
+          <p class="text-xl md:text-2xl font-bold text-gray-700">
+            Katta dasturchilar ham... <br>
+            <span class="text-3xl md:text-4xl text-[#ff6b6b] font-black block my-3">AVVAL QOG'OZGA CHIZADI!</span>
+          </p>
+          <p class="text-gray-600 mt-4 text-base md:text-lg">
+            Dizayn (Figma) va Kod (HTML) o'rtasida <strong>reja</strong> bo'lishi kerak. Darrov kod yozish xuddi ko'z yumib rasm chizishga o'xshaydi.
+          </p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 3. FIGMA DAN HTML GA -->
+    <div class="slide-card" id="slide3">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-purple-600">FIGMA → HTML 🔄</h1>
+      <p class="text-center text-gray-500 mb-8 text-lg">Dizaynni bo'laklarga ajratish san'ati.</p>
+      
+      <div class="flex flex-col md:flex-row gap-8 h-full pb-20 overflow-y-auto px-4 items-center justify-center">
+        
+        <div class="w-full md:w-1/3 bg-white p-6 rounded-2xl border-4 border-purple-300 text-center shadow-lg transform rotate-2">
+          <div class="bg-gray-200 h-32 rounded-lg mb-4 flex items-center justify-center text-gray-400 font-bold">FIGMA RASMI</div>
+          <h3 class="text-xl font-bold text-purple-600">1. Ko'rish</h3>
+          <p class="text-sm text-gray-500">Dizaynga qarab, katta qutilarni (Header, Hero) aniqlaymiz.</p>
+        </div>
+        
+        <i class="fas fa-arrow-right text-4xl text-gray-400 hidden md:block"></i>
+        
+        <div class="w-full md:w-1/3 bg-white p-6 rounded-2xl border-4 border-blue-300 text-center shadow-lg transform -rotate-2">
+          <div class="bg-gray-800 h-32 rounded-lg mb-4 flex items-center justify-center text-green-400 font-mono text-sm">&lt;header&gt;...&lt;/header&gt;</div>
+          <h3 class="text-xl font-bold text-blue-600">2. Yozish</h3>
+          <p class="text-sm text-gray-500">Har bir qutini o'z nomi (Tegi) bilan kodga yozamiz.</p>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- 4. LANDING PAGE STRUKTURASI -->
+    <div class="slide-card" id="slide4">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-6 text-blue-600">SAHIFA XARITASI 🗺️</h1>
+      <p class="text-center text-gray-500 mb-4">Har bir bo'limning o'z o'rni bor. Bosib ko'ring!</p>
+      
+      <div class="flex justify-center h-full pb-20 overflow-y-auto">
+        <div class="layout-grid w-full md:w-3/4 max-w-2xl bg-gray-50 shadow-2xl">
+          <div onclick="showModal('HEADER', 'Saytning boshi. Logo va Menyu (Navigatsiya) shu yerda bo\'ladi.', null)" class="layout-box bg-red-400" style="grid-area: header;">&lt;header&gt;</div>
+          <div onclick="showModal('HERO (Section)', 'Asosiy qism. Katta rasm va \'Start\' tugmasi turadigan joy. Eng birinchi ko\'rinadigan ekran.', null)" class="layout-box bg-orange-400" style="grid-area: hero;">&lt;section id="hero"&gt;</div>
+          <div onclick="showModal('SERVICES (Section)', 'Xizmatlar bo\'limi. Biz nima qilamiz? Kartochkalar shu yerda bo\'ladi.', null)" class="layout-box bg-green-500" style="grid-area: services;">&lt;section id="services"&gt;</div>
+          <div onclick="showModal('FOOTER', 'Saytning oyog\'i. Manzil, telefon va ijtimoiy tarmoqlar.', null)" class="layout-box bg-blue-500" style="grid-area: footer;">&lt;footer&gt;</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 5. YANGI SEMANTIK TEGLAR -->
+    <div class="slide-card" id="slide5">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-8 text-teal-600">YANGI DO'STLAR 👋</h1>
+      <p class="text-center text-gray-500 mb-6">Bu teglar sizni professional qilib ko'rsatadi.</p>
+      
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 h-full pb-20 overflow-y-auto px-4">
+        
+        <div onclick="showModal('<address>', 'Manzil va telefon raqamlar uchun maxsus teg. Footerda ishlatiladi.', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-teal-600 mb-2">&lt;address&gt;</div>
+          <i class="fas fa-map-marker-alt text-2xl text-teal-400"></i>
+          <p class="text-xs text-gray-500 mt-2">Manzil</p>
+        </div>
+        
+        <div onclick="showModal('<time>', 'Vaqt va sanani bildirish uchun. datetime=\'2023-10-01\' atributi bor.', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-blue-600 mb-2">&lt;time&gt;</div>
+          <i class="fas fa-clock text-2xl text-blue-400"></i>
+          <p class="text-xs text-gray-500 mt-2">Vaqt</p>
+        </div>
+        
+        <div onclick="showModal('<blockquote>', 'Birovning so\'zini (iqtibos) keltirish uchun. Kimdandir ko\'chirma gap.', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-purple-600 mb-2">&lt;blockquote&gt;</div>
+          <i class="fas fa-quote-right text-2xl text-purple-400"></i>
+          <p class="text-xs text-gray-500 mt-2">Iqtibos</p>
+        </div>
+        
+        <div onclick="showModal('<cite>', 'Kitob, film yoki asar nomini bildirish uchun. \'Avatar\' filmi kabi.', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-pink-600 mb-2">&lt;cite&gt;</div>
+          <i class="fas fa-book text-2xl text-pink-400"></i>
+          <p class="text-xs text-gray-500 mt-2">Nom</p>
+        </div>
+        
+        <div onclick="showModal('<pre>', 'Kodni yoki she\'rni qanday yozilgan bo\'lsa shunday chiqaradi. Bo\'sh joylarni saqlaydi.', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-gray-700 mb-2">&lt;pre&gt;</div>
+          <i class="fas fa-align-left text-2xl text-gray-500"></i>
+          <p class="text-xs text-gray-500 mt-2">Preformat</p>
+        </div>
+        
+        <div onclick="showModal('<details> & <summary>', 'Ochilib-yopiladigan sirli quti. Summary - bu sarlavha.', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-orange-600 mb-2">&lt;details&gt;</div>
+          <i class="fas fa-chevron-down text-2xl text-orange-400"></i>
+          <p class="text-xs text-gray-500 mt-2">Spoiler</p>
+        </div>
+        
+        <div onclick="showModal('<sub>', 'Pastki yozuv. H₂O formulasida 2 raqami.', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-indigo-600 mb-2">&lt;sub&gt;</div>
+          <span class="text-2xl text-indigo-400 font-bold">H<sub>2</sub>O</span>
+          <p class="text-xs text-gray-500 mt-2">Subscript</p>
+        </div>
+        
+        <div onclick="showModal('<sup>', 'Yuqori yozuv. Daraja. 5² (5 ning kvadrati).', null)" class="tag-card group">
+          <div class="code-font text-lg font-bold text-red-600 mb-2">&lt;sup&gt;</div>
+          <span class="text-2xl text-red-400 font-bold">X<sup>2</sup></span>
+          <p class="text-xs text-gray-500 mt-2">Superscript</p>
+        </div>
+        
+      </div>
+    </div>
+    
+    <!-- 6. AMALIYOT: KOD YOZISH -->
+    <div class="slide-card" id="slide6">
+      <h1 class="text-3xl md:text-5xl font-bold text-center mb-6 text-green-600">AMALIYOT VAQTI 🛠️</h1>
+      <h2 class="text-xl md:text-2xl text-center text-gray-500 mb-8">Landing Page Skeleti</h2>
+      
+      <div class="flex flex-col md:flex-row gap-8 h-full pb-20 overflow-y-auto px-4">
+        <div class="w-full md:w-1/2 space-y-4">
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-blue-500">
+            <div class="bg-blue-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">1</div>
+            <p>Yangi fayl: <code>landing.html</code></p>
+          </div>
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-green-500">
+            <div class="bg-green-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">2</div>
+            <p><code>&lt;header&gt;</code> ichiga logo va menyu (nav).</p>
+          </div>
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-yellow-500">
+            <div class="bg-yellow-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">3</div>
+            <p><code>&lt;main&gt;</code> ichida 3 ta <code>&lt;section&gt;</code>.</p>
+          </div>
+          <div class="flex items-center gap-4 bg-white p-4 rounded-xl shadow border-l-4 border-purple-500">
+            <div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold flex-shrink-0">4</div>
+            <p><code>&lt;footer&gt;</code> da <code>&lt;address&gt;</code>.</p>
+          </div>
+        </div>
+        
+        <div class="w-full md:w-1/2 bg-[#1e1e1e] p-6 rounded-xl border-2 border-gray-600 shadow-2xl relative overflow-x-auto">
+          <div class="absolute top-2 left-2 flex gap-2">
+            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+          </div>
+          <pre class="text-gray-300 font-mono text-xs md:text-sm mt-6">
+            &lt;body&gt;
+            <span class="text-blue-400">&lt;header&gt;</span>
+            &lt;h1&gt;Logo&lt;/h1&gt;
+            &lt;nav&gt;...&lt;/nav&gt;
+            <span class="text-blue-400">&lt;/header&gt;</span>
+            
+            <span class="text-green-400">&lt;main&gt;</span>
+            &lt;section id="hero"&gt;...&lt;/section&gt;
+            &lt;section id="services"&gt;...&lt;/section&gt;
+            <span class="text-green-400">&lt;/main&gt;</span>
+            
+            <span class="text-purple-400">&lt;footer&gt;</span>
+            &lt;address&gt;Toshkent, Chilonzor&lt;/address&gt;
+            <span class="text-purple-400">&lt;/footer&gt;</span>
+            &lt;/body&gt;
+          </pre>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 7. UYGA VAZIFA -->
+    <div class="slide-card" id="slide7">
+      <div class="flex flex-col items-center justify-center h-full text-center pb-20">
+        <i class="fas fa-home text-8xl text-[#ff6b6b] mb-6 animate__animated animate__bounceIn"></i>
+        <h1 class="text-4xl md:text-6xl font-black mb-6 text-[#2d3436]">UYGA VAZIFA 🏠</h1>
+        
+        <div class="bg-white p-8 rounded-3xl shadow-xl border-t-8 border-[#ff6b6b] w-full max-w-2xl mx-4 text-left">
+          <ul class="space-y-4 text-lg md:text-xl text-gray-700">
+            <li class="flex items-start">
+              <i class="fas fa-check-circle text-green-500 mr-4 mt-1"></i>
+              <span><strong>Skelet qurish:</strong> <code>landing.html</code> faylini to'liq tuzilmasini yozib kelish.</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fas fa-tags text-blue-500 mr-4 mt-1"></i>
+              <span><strong>Yangi teglar:</strong> Kamida 2 ta yangi tegni (details, mark, time) ishlatib ko'rish.</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fas fa-keyboard text-purple-500 mr-4 mt-1"></i>
+              <span><strong>TypingClub:</strong> 50-bosqichgacha.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <!-- NAVIGATSIYA -->
+    <button class="nav-btn prev-btn" onclick="changeSlide(-1)"><i class="fas fa-arrow-left"></i> Ortga</button>
+    <button class="nav-btn next-btn" onclick="changeSlide(1)">Oldinga <i class="fas fa-arrow-right"></i></button>
+    
+  </div>
+  
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-card');
+    const progressBar = document.querySelectorAll('.progress-bar');
+    
+    function updateProgressBar() {
+      progressBar.forEach(bar => {
+        let width = ((currentSlide + 1) / slides.length) * 100;
+        bar.style.width = width + '%';
+      });
+    }
+    
+    function changeSlide(dir) {
+      slides[currentSlide].classList.remove('active');
+      currentSlide += dir;
+      if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+      if (currentSlide < 0) currentSlide = 0;
+      slides[currentSlide].classList.add('active');
+      updateProgressBar();
+    }
+    
+    function showModal(title, desc, img) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalDesc').innerText = desc;
+      const imgEl = document.getElementById('modalImg');
+      if(img) {
+        imgEl.src = img;
+        imgEl.classList.remove('hidden');
+      } else {
+        imgEl.classList.add('hidden');
+      }
+      document.getElementById('infoModal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+      document.getElementById('infoModal').style.display = 'none';
+    }
+    
+    document.addEventListener('keydown', (e) => {
+      if(e.key === 'ArrowRight') changeSlide(1);
+      if(e.key === 'ArrowLeft') changeSlide(-1);
+      if(e.key === 'Escape') closeModal();
+    });
+    
+    updateProgressBar();
+  </script>
+  
+</body>
+</html>
